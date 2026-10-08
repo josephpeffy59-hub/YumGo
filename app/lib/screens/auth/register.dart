@@ -15,30 +15,61 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _email = TextEditingController();
   final _phone = TextEditingController();
   final _pass = TextEditingController();
+
   String _role = 'CUSTOMER';
   bool _loading = false;
   String? _err;
 
+  // Simple, practical email regex — requires something@something.tld
+  final _emailRegex = RegExp(r'^[\w\.\-]+@([\w\-]+\.)+[\w\-]{2,}$');
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _phone.dispose();
+    _pass.dispose();
+    super.dispose();
+  }
+
   Future<void> _submit() async {
-    if (_name.text.trim().isEmpty ||
-        _email.text.trim().isEmpty ||
-        _pass.text.length < 6) {
-      setState(() => _err = 'Fill in all fields (password min 6 chars)');
+    final name = _name.text.trim();
+    final email = _email.text.trim();
+    final phone = _phone.text.trim();
+    final pass = _pass.text;
+
+    // ---------- Validation ----------
+    if (name.isEmpty) {
+      setState(() => _err = 'Please enter your full name');
       return;
     }
+    if (email.isEmpty) {
+      setState(() => _err = 'Please enter your email');
+      return;
+    }
+    if (!_emailRegex.hasMatch(email)) {
+      setState(() => _err = 'Please enter a valid email address');
+      return;
+    }
+    if (pass.length < 6) {
+      setState(() => _err = 'Password must be at least 6 characters');
+      return;
+    }
+
     setState(() {
       _loading = true;
       _err = null;
     });
+
     try {
       await context.read<AuthState>().register({
-        'name': _name.text.trim(),
-        'email': _email.text.trim(),
-        'phone': _phone.text.trim(),
-        'password': _pass.text,
+        'name': name,
+        'email': email,
+        'phone': phone,
+        'password': pass,
         'role': _role,
       });
-      // No navigation — RootGate rebuilds.
+      // No navigation — RootGate rebuilds automatically.
     } catch (e) {
       setState(() => _err = e.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -75,12 +106,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 20),
               TextField(
                 controller: _name,
+                textCapitalization: TextCapitalization.words,
                 decoration: const InputDecoration(hintText: 'Full name'),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
+                autocorrect: false,
                 decoration: const InputDecoration(hintText: 'Email'),
               ),
               const SizedBox(height: 12),
@@ -100,7 +133,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               if (_err != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: Text(_err!, style: const TextStyle(color: kRed)),
+                  child: Text(
+                    _err!,
+                    style: const TextStyle(color: kRed),
+                  ),
                 ),
               const SizedBox(height: 20),
               ElevatedButton(

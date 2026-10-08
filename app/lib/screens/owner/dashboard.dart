@@ -6,6 +6,7 @@ import '../../api.dart';
 import '../../state/auth.dart';
 import '../../theme.dart';
 import '../customer/chats.dart' show ChatScreen;
+import '../../util/format.dart';
 
 class OwnerDashboard extends StatefulWidget {
   const OwnerDashboard({super.key});
@@ -203,7 +204,7 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
                 Expanded(
                   child: _statCard(
                     'Revenue',
-                    '\$${_revenue.toStringAsFixed(2)}',
+                    formatFCFA(_revenue),
                     Icons.attach_money,
                   ),
                 ),
@@ -361,7 +362,7 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
             Row(
               children: [
                 Text(
-                  '\$${(o['total'] as num).toStringAsFixed(2)}',
+                  formatFCFA(o['total'] as num),
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     color: kRed,
@@ -459,8 +460,8 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
             : const Icon(Icons.fastfood, color: kRed),
         title: Text(m['name'] ?? ''),
         subtitle: Text(
-          '\$${m['price']}  •  ${m['category'] ?? 'Uncategorized'}',
-        ),
+  '${formatFCFA(m['price'] as num)}  •  ${m['category'] ?? 'Uncategorized'}',
+),
         trailing: IconButton(
           icon: const Icon(Icons.delete_outline, color: kRed),
           onPressed: () => _deleteMenuItem(m['id']),
@@ -635,7 +636,8 @@ class _OwnerDashboardState extends State<OwnerDashboard> {
                   TextField(
                     controller: price,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(hintText: 'Price (e.g. 5.99)'),
+                    decoration:
+    const InputDecoration(hintText: 'Price in FCFA (e.g. 2500)'),
                   ),
                   const SizedBox(height: 8),
                   TextField(

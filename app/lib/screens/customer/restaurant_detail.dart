@@ -4,6 +4,7 @@ import '../../api.dart';
 import '../../theme.dart';
 import 'reviews.dart';
 import 'chats.dart';
+import '../../util/format.dart';
 
 class RestaurantDetailScreen extends StatefulWidget {
   final String id;
@@ -303,7 +304,7 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
                                     ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    '\$${(m['price'] as num).toStringAsFixed(2)}',
+                                    formatFCFA(m['price'] as num),
                                     style: const TextStyle(
                                       color: kRed,
                                       fontWeight: FontWeight.w700,
@@ -380,7 +381,7 @@ class _RestaurantDetailScreenState extends State<RestaurantDetailScreen> {
                           ),
                         ),
                         Text(
-                          '\$${_cartTotal.toStringAsFixed(2)}',
+                          formatFCFA(_cartTotal),
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 20,

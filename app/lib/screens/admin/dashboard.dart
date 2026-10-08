@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../api.dart';
 import '../../state/auth.dart';
 import '../../theme.dart';
+import '../../util/format.dart';
 
 class AdminDashboard extends StatefulWidget {
   const AdminDashboard({super.key});
@@ -137,7 +138,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '\$${revenue.toStringAsFixed(2)}',
+                    formatFCFA(revenue),
                     style: const TextStyle(
                       color: kWhite,
                       fontSize: 36,
@@ -380,7 +381,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
             ),
             const SizedBox(height: 6),
             Text(
-              '\$${(o['total'] as num).toStringAsFixed(2)}',
+              formatFCFA(o['total'] as num),
               style: const TextStyle(
                 fontWeight: FontWeight.w800,
                 color: kRed,

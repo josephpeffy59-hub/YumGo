@@ -5,13 +5,20 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Api {
-  // Platform-aware base URL:
-  //   Web / Windows desktop  -> localhost
-  //   Android emulator       -> 10.0.2.2
-  //   Physical phone         -> replace with your PC LAN IP later
+  // Priority:
+  //   1. --dart-define=API_BASE_URL=...  (highest)
+  //   2. Production IP for Android release builds
+  //   3. Localhost for web / desktop dev
   static String get base {
+    const apiUrl = String.fromEnvironment('API_BASE_URL');
+    if (apiUrl.isNotEmpty) return apiUrl;
+
     if (kIsWeb) return 'http://localhost:4000';
-    if (Platform.isAndroid) return 'http://10.0.2.2:4000';
+
+    // Hardcoded production fallback — replace if your VPS IP changes
+    const productionUrl = 'http://144.172.68.150';
+
+    if (Platform.isAndroid) return productionUrl;
     return 'http://localhost:4000';
   }
 
@@ -67,7 +74,7 @@ class Api {
   static Future<dynamic> delete(String p) async =>
       _dec(await http.delete(u(p), headers: headers()));
 
-  // For desktop / mobile: upload a File directly.
+  // Desktop / mobile upload using dart:io File
   static Future<String> uploadImage(File file) async {
     final req = http.MultipartRequest('POST', u('/upload'))
       ..headers.addAll({
@@ -78,8 +85,7 @@ class Api {
     return _dec(res)['url'];
   }
 
-  // For web (Chrome) and anywhere you already have bytes:
-  // Flutter web has no dart:io File, so we send the raw bytes instead.
+  // Web upload using raw bytes
   static Future<String> uploadImageBytes(
     List<int> bytes,
     String filename,

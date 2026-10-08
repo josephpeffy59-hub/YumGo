@@ -15,8 +15,6 @@ import adminRoutes from './routes/admin.js';
 import uploadRoutes from './routes/upload.js';
 
 // ---------- GLOBAL CRASH GUARDS ----------
-// Must come before dotenv.config() and app setup so they catch
-// every async error from anywhere in the app.
 process.on('unhandledRejection', (reason) => {
   console.error('[UNHANDLED REJECTION]', reason);
 });
@@ -56,7 +54,9 @@ app.get('/api/health', (_req, res) =>
 
 // ---------- 404 ----------
 app.use((req, res) => {
-  res.status(404).json({ error: `Route not found: ${req.method} ${req.originalUrl}` });
+  res.status(404).json({
+    error: `Route not found: ${req.method} ${req.originalUrl}`,
+  });
 });
 
 // ---------- ERROR HANDLER ----------
@@ -69,6 +69,9 @@ app.use((err, _req, res, _next) => {
 io.on('connection', (socket) => {
   console.log('[SOCKET CONNECTED]', socket.id);
 
+  // Client emits 'join' with a room name.
+  // Chat clients join their conversation room.
+  // Auth clients join a personal room: "user:<userId>"
   socket.on('join', (room) => {
     socket.join(room);
     console.log(`[SOCKET] ${socket.id} joined ${room}`);
@@ -81,22 +84,55 @@ io.on('connection', (socket) => {
 
   socket.on('message', async (payload) => {
     try {
-      const { conversationId, senderId, text, recipientId } = payload;
+      const { conversationId, senderId, text } = payload || {};
+
       if (!conversationId || !senderId || !text) {
         console.warn('[SOCKET MESSAGE] missing fields', payload);
         return;
       }
+
+      // 1. Persist the message
       const msg = await prisma.message.create({
         data: { conversationId, senderId, text },
-        include: { sender: { select: { id: true, name: true, role: true } } },
+        include: {
+          sender: { select: { id: true, name: true, role: true } },
+        },
       });
+
+      // 2. Broadcast to everyone in the conversation room
       io.to(conversationId).emit('message', msg);
-      if (recipientId) {
-        io.to(`user:${recipientId}`).emit('notify', {
-          type: 'message',
-          conversationId,
-        });
-      }
+
+      // 3. Figure out the recipient and notify them
+      const conv = await prisma.conversation.findUnique({
+        where: { id: conversationId },
+        include: {
+          restaurant: { select: { ownerId: true } },
+          customer: { select: { id: true } },
+        },
+      });
+
+      if (!conv) return;
+
+      const recipientId =
+        senderId === conv.customerId
+          ? conv.restaurant.ownerId
+          : conv.customerId;
+
+      const preview =
+        text.length > 60 ? `${text.substring(0, 60)}...` : text;
+
+      io.to(`user:${recipientId}`).emit('notify', {
+        type: 'message',
+        conversationId,
+        from: msg.sender?.name ?? 'Someone',
+        preview,
+        senderId,
+        createdAt: msg.createdAt,
+      });
+
+      console.log(
+        `[NOTIFY] sent to user:${recipientId} from ${senderId}`
+      );
     } catch (err) {
       console.error('[SOCKET MESSAGE ERROR]', err);
     }

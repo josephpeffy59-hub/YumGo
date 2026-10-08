@@ -16,11 +16,23 @@ dependencies:
   socket_io_client: ^2.0.3+1
   intl: ^0.19.0
   image_picker: ^1.1.2
+  audioplayers: ^6.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/icon/app_icon.png
+    - assets/sounds/notify.wav
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: false
+  image_path: "assets/icon/app_icon.png"
+  min_sdk_android: 21

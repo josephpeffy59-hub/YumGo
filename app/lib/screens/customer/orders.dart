@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../api.dart';
 import '../../theme.dart';
+import '../../util/format.dart';
 
 class CustomerOrdersScreen extends StatefulWidget {
   const CustomerOrdersScreen({super.key});
@@ -209,7 +210,7 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
                 ),
                 const Spacer(),
                 Text(
-                  '\$${(o['total'] as num).toStringAsFixed(2)}',
+                  formatFCFA(o['total'] as num),
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     color: kRed,
